@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MimoTranslate - AI Multi-Language Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #eef2ff;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            --shadow-lg: 0 4px 24px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header h1 .logo {
+            font-size: 32px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        /* API Key Section */
+        .api-key-section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .api-key-section label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .api-key-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .api-key-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Translator Card */
+        .translator-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        /* Language Selectors */
+        .lang-bar {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .lang-select-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-select-wrapper .label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--bg);
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .lang-select:focus {
+            border-color: var(--primary);
+        }
+
+        .swap-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .swap-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            transform: rotate(180deg);
+        }
+
+        .swap-btn svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+
+        /* Panels */
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 300px;
+        }
+
+        .panel {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .panel-source {
+            border-right: 1px solid var(--border);
+        }
+
+        .panel textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text);
+            font-family: inherit;
+            min-height: 200px;
+        }
+
+        .panel textarea::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .panel-target {
+            background: var(--bg);
+        }
+
+        .translation-output {
+            flex: 1;
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text);
+            min-height: 200px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .translation-output.placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Panel Footer */
+        .panel-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 12px;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .icon-btn:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .icon-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Translate Button */
+        .translate-section {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .translate-btn {
+            padding: 12px 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .translate-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        .spinner.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Error */
+        .error-msg {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px 12px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .api-key-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .lang-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .lang-select-wrapper {
+                width: 100%;
+            }
+
+            .swap-btn {
+                align-self: center;
+                transform: rotate(90deg);
+            }
+
+            .swap-btn:hover {
+                transform: rotate(270deg);
+            }
+
+            .panels {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-source {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .panel textarea,
+            .translation-output {
+                min-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><span class="logo">🌐</span> MimoTranslate</h1>
+            <p>AI-powered multi-language translator by Mimo</p>
+        </div>
+
+        <!-- API Key -->
+        <div class="api-key-section">
+            <label for="apiKey">🔑 API Key:</label>
+            <input type="password" id="apiKey" class="api-key-input" placeholder="Enter your Mimo API key..." autocomplete="off">
+        </div>
+
+        <!-- Translator -->
+        <div class="translator-card">
+            <!-- Language Bar -->
+            <div class="lang-bar">
+                <div class="lang-select-wrapper">
+                    <span class="label">From</span>
+                    <select id="sourceLang" class="lang-select">
+                        <option value="auto">Auto Detect</option>
+                    </select>
+                </div>
+
+                <button class="swap-btn" id="swapBtn" title="Swap languages" aria-label="Swap languages">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+                    </svg>
+                </button>
+
+                <div class="lang-select-wrapper">
+                    <span class="label">To</span>
+                    <select id="targetLang" class="lang-select"></select>
+                </div>
+            </div>
+
+            <!-- Panels -->
+            <div class="panels">
+                <div class="panel panel-source">
+                    <textarea id="sourceText" placeholder="Enter text to translate..." aria-label="Source text"></textarea>
+                    <div class="panel-footer">
+                        <span class="char-count" id="sourceCount">0 characters</span>
+                        <div class="panel-actions">
+                            <button class="icon-btn" id="clearBtn" title="Clear text" aria-label="Clear text">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-target">
+                    <div class="translation-output placeholder" id="translationOutput">Translation will appear here...</div>
+                    <div class="error-msg" id="errorMsg"></div>
+                    <div class="panel-footer">
+                        <span class="char-count" id="targetCount">0 characters</span>
+                        <div class="panel-actions">
+                            <button class="icon-btn" id="copyBtn" title="Copy translation" aria-label="Copy translation">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Translate Button -->
+            <div class="translate-section">
+                <button class="translate-btn" id="translateBtn">
+                    <span class="spinner" id="spinner"></span>
+                    <span id="translateBtnText">Translate</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Powered by <strong>Mimo AI</strong> (mimo-v2-flash) &middot; Built for Mimo AI Grant Showcase
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Language list
+        const languages = [
+            { code: 'en', name: 'English' },
+            { code: 'id', name: 'Indonesian' },
+            { code: 'zh', name: 'Chinese (Simplified)' },
+            { code: 'zh-TW', name: 'Chinese (Traditional)' },
+            { code: 'ja', name: 'Japanese' },
+            { code: 'ko', name: 'Korean' },
+            { code: 'es', name: 'Spanish' },
+            { code: 'fr', name: 'French' },
+            { code: 'de', name: 'German' },
+            { code: 'ar', name: 'Arabic' },
+            { code: 'hi', name: 'Hindi' },
+            { code: 'pt', name: 'Portuguese' },
+            { code: 'ru', name: 'Russian' },
+            { code: 'it', name: 'Italian' },
+            { code: 'nl', name: 'Dutch' },
+            { code: 'th', name: 'Thai' },
+            { code: 'vi', name: 'Vietnamese' },
+            { code: 'tr', name: 'Turkish' },
+            { code: 'pl', name: 'Polish' },
+            { code: 'sv', name: 'Swedish' },
+            { code: 'ms', name: 'Malay' },
+            { code: 'tl', name: 'Filipino' },
+            { code: 'uk', name: 'Ukrainian' },
+            { code: 'cs', name: 'Czech' },
+            { code: 'ro', name: 'Romanian' },
+            { code: 'el', name: 'Greek' },
+            { code: 'hu', name: 'Hungarian' },
+            { code: 'bn', name: 'Bengali' },
+            { code: 'ta', name: 'Tamil' },
+            { code: 'he', name: 'Hebrew' }
+        ];
+
+        // DOM Elements
+        const sourceLangEl = document.getElementById('sourceLang');
+        const targetLangEl = document.getElementById('targetLang');
+        const sourceTextEl = document.getElementById('sourceText');
+        const translationOutputEl = document.getElementById('translationOutput');
+        const translateBtn = document.getElementById('translateBtn');
+        const translateBtnText = document.getElementById('translateBtnText');
+        const spinnerEl = document.getElementById('spinner');
+        const swapBtn = document.getElementById('swapBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const apiKeyEl = document.getElementById('apiKey');
+        const sourceCountEl = document.getElementById('sourceCount');
+        const targetCountEl = document.getElementById('targetCount');
+        const errorMsgEl = document.getElementById('errorMsg');
+        const toastEl = document.getElementById('toast');
+
+        // Populate language dropdowns
+        function populateLanguages() {
+            languages.forEach(function(lang) {
+                var optSource = document.createElement('option');
+                optSource.value = lang.code;
+                optSource.textContent = lang.name;
+                sourceLangEl.appendChild(optSource);
+
+                var optTarget = document.createElement('option');
+                optTarget.value = lang.code;
+                optTarget.textContent = lang.name;
+                targetLangEl.appendChild(optTarget);
+            });
+
+            // Set defaults
+            sourceLangEl.value = 'auto';
+            targetLangEl.value = 'en';
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('show');
+            setTimeout(function() {
+                toastEl.classList.remove('show');
+            }, 2500);
+        }
+
+        // Show error
+        function showError(message) {
+            errorMsgEl.textContent = message;
+            errorMsgEl.classList.add('show');
+        }
+
+        // Hide error
+        function hideError() {
+            errorMsgEl.classList.remove('show');
+            errorMsgEl.textContent = '';
+        }
+
+        // Update character count
+        function updateSourceCount() {
+            var len = sourceTextEl.value.length;
+            sourceCountEl.textContent = len + ' character' + (len !== 1 ? 's' : '');
+        }
+
+        function updateTargetCount(text) {
+            var len = text.length;
+            targetCountEl.textContent = len + ' character' + (len !== 1 ? 's' : '');
+        }
+
+        // Set loading state
+        function setLoading(loading) {
+            if (loading) {
+                translateBtn.disabled = true;
+                translateBtnText.textContent = 'Translating...';
+                spinnerEl.classList.add('active');
+            } else {
+                translateBtn.disabled = false;
+                translateBtnText.textContent = 'Translate';
+                spinnerEl.classList.remove('active');
+            }
+        }
+
+        // Get language name by code
+        function getLangName(code) {
+            if (code === 'auto') return 'the detected language';
+            var found = languages.find(function(l) { return l.code === code; });
+            return found ? found.name : code;
+        }
+
+        // Translate function
+        async function translate() {
+            var apiKey = apiKeyEl.value.trim();
+            var sourceText = sourceTextEl.value.trim();
+            var sourceLang = sourceLangEl.value;
+            var targetLang = targetLangEl.value;
+
+            // Validation
+            hideError();
+
+            if (!apiKey) {
+                showError('Please enter your API key.');
+                apiKeyEl.focus();
+                return;
+            }
+
+            if (!sourceText) {
+                showError('Please enter text to translate.');
+                sourceTextEl.focus();
+                return;
+            }
+
+            if (sourceLang === targetLang) {
+                showError('Source and target languages must be different.');
+                return;
+            }
+
+            // Build prompt
+            var sourceLangName = getLangName(sourceLang);
+            var targetLangName = getLangName(targetLang);
+
+            var systemPrompt = 'You are a professional translator. Translate the given text accurately and naturally. Only output the translation, nothing else. Do not add explanations, notes, or extra text.';
+
+            var userPrompt;
+            if (sourceLang === 'auto') {
+                userPrompt = 'Translate the following text to ' + targetLangName + ':\n\n' + sourceText;
+            } else {
+                userPrompt = 'Translate the following text from ' + sourceLangName + ' to ' + targetLangName + ':\n\n' + sourceText;
+            }
+
+            setLoading(true);
+            translationOutputEl.textContent = '';
+            translationOutputEl.classList.add('placeholder');
+            translationOutputEl.textContent = 'Translating...';
+
+            try {
+                var response = await fetch('https://token-plan-sgp.xiaomimimo.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + apiKey
+                    },
+                    body: JSON.stringify({
+                        model: 'xiaomi/mimo-v2-flash',
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: userPrompt }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 4096
+                    })
+                });
+
+                if (!response.ok) {
+                    var errorData;
+                    try {
+                        errorData = await response.json();
+                    } catch (e) {
+                        errorData = null;
+                    }
+                    var errorMessage = 'API Error (' + response.status + ')';
+                    if (errorData && errorData.error && errorData.error.message) {
+                        errorMessage += ': ' + errorData.error.message;
+                    } else if (response.status === 401) {
+                        errorMessage += ': Invalid API key.';
+                    } else if (response.status === 429) {
+                        errorMessage += ': Rate limit exceeded. Please wait and try again.';
+                    }
+                    throw new Error(errorMessage);
+                }
+
+                var data = await response.json();
+
+                if (data.choices && data.choices.length > 0 && data.choices[0].message && data.choices[0].message.content) {
+                    var translation = data.choices[0].message.content.trim();
+                    translationOutputEl.classList.remove('placeholder');
+                    translationOutputEl.textContent = translation;
+                    updateTargetCount(translation);
+                } else {
+                    throw new Error('Unexpected API response format.');
+                }
+
+            } catch (error) {
+                translationOutputEl.classList.add('placeholder');
+                translationOutputEl.textContent = 'Translation will appear here...';
+                showError(error.message);
+                updateTargetCount('');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Swap languages
+        function swapLanguages() {
+            var sourceLang = sourceLangEl.value;
+            var targetLang = targetLangEl.value;
+
+            // Cannot swap if source is auto-detect
+            if (sourceLang === 'auto') {
+                showToast('Cannot swap when source is Auto Detect');
+                return;
+            }
+
+            sourceLangEl.value = targetLang;
+            targetLangEl.value = sourceLang;
+
+            // Also swap text if there's a translation
+            var currentTranslation = translationOutputEl.textContent;
+            if (currentTranslation && !translationOutputEl.classList.contains('placeholder')) {
+                sourceTextEl.value = currentTranslation;
+                translationOutputEl.classList.add('placeholder');
+                translationOutputEl.textContent = 'Translation will appear here...';
+                updateSourceCount();
+                updateTargetCount('');
+            }
+        }
+
+        // Clear source text
+        function clearSource() {
+            sourceTextEl.value = '';
+            updateSourceCount();
+            sourceTextEl.focus();
+        }
+
+        // Copy translation
+        function copyTranslation() {
+            var text = translationOutputEl.textContent;
+            if (!text || translationOutputEl.classList.contains('placeholder')) {
+                showToast('Nothing to copy');
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(function() {
+                showToast('Copied to clipboard!');
+            }).catch(function() {
+                // Fallback for older browsers
+                var textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copied to clipboard!');
+                } catch (e) {
+                    showToast('Failed to copy');
+                }
+                document.body.removeChild(textarea);
+            });
+        }
+
+        // Event Listeners
+        translateBtn.addEventListener('click', translate);
+        swapBtn.addEventListener('click', swapLanguages);
+        clearBtn.addEventListener('click', clearSource);
+        copyBtn.addEventListener('click', copyTranslation);
+        sourceTextEl.addEventListener('input', updateSourceCount);
+
+        // Keyboard shortcut: Ctrl+Enter to translate
+        sourceTextEl.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                translate();
+            }
+        });
+
+        // Load saved API key from localStorage
+        function loadApiKey() {
+            var saved = localStorage.getItem('mimotranslate_apikey');
+            if (saved) {
+                apiKeyEl.value = saved;
+            }
+        }
+
+        // Save API key on change
+        apiKeyEl.addEventListener('change', function() {
+            var val = apiKeyEl.value.trim();
+            if (val) {
+                localStorage.setItem('mimotranslate_apikey', val);
+            } else {
+                localStorage.removeItem('mimotranslate_apikey');
+            }
+        });
+
+        // Initialize
+        populateLanguages();
+        loadApiKey();
+        updateSourceCount();
+    </script>
+</body>
+</html>

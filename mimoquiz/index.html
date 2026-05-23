@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MimoQuiz - AI Quiz Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0a1a;
+            --bg-secondary: #1a1128;
+            --bg-card: #221838;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-light: #a78bfa;
+            --accent-glow: rgba(139, 92, 246, 0.15);
+            --text-primary: #f0e6ff;
+            --text-secondary: #b8a4d6;
+            --text-muted: #6b5a8a;
+            --border: #3d2a5c;
+            --error: #ef4444;
+            --success: #22c55e;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --reveal-bg: rgba(139, 92, 246, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .api-section {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .api-section label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .api-section input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input, textarea, select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23b8a4d6' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            width: auto;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            color: #fca5a5;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.visible {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .result-header h2 {
+            color: var(--accent-light);
+            font-size: 1.3rem;
+        }
+
+        .score-display {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-weight: 600;
+            color: var(--accent-light);
+            font-size: 1rem;
+        }
+
+        .question-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .question-card.answered-correct {
+            border-color: var(--correct);
+        }
+
+        .question-card.answered-incorrect {
+            border-color: var(--incorrect);
+        }
+
+        .question-number {
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-item:hover:not(.disabled) {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .option-item.selected {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .option-item.correct {
+            border-color: var(--correct);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .option-item.incorrect {
+            border-color: var(--incorrect);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .option-item.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .option-item.correct .option-letter {
+            background: var(--correct);
+            color: #fff;
+        }
+
+        .option-item.incorrect .option-letter {
+            background: var(--incorrect);
+            color: #fff;
+        }
+
+        .reveal-btn {
+            background: var(--accent-glow);
+            border: 1px dashed var(--accent);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: var(--accent-light);
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .reveal-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .answer-reveal {
+            display: none;
+            background: var(--reveal-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            color: var(--text-primary);
+        }
+
+        .answer-reveal.visible {
+            display: block;
+        }
+
+        .answer-reveal strong {
+            color: var(--accent-light);
+        }
+
+        .reset-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 12px;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+
+            .options-row {
+                grid-template-columns: 1fr;
+            }
+
+            .api-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .question-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 MimoQuiz</h1>
+            <p>AI-powered quiz & flashcard generator</p>
+        </header>
+
+        <div class="card">
+            <div class="api-section">
+                <label for="apiKey">API Key:</label>
+                <input type="password" id="apiKey" placeholder="Enter your API key" />
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="topic">Topic</label>
+                <textarea id="topic" placeholder="e.g. World War II, Photosynthesis, JavaScript Promises, The Solar System"></textarea>
+            </div>
+
+            <div class="options-row">
+                <div class="form-group">
+                    <label for="numQuestions">Questions</label>
+                    <select id="numQuestions">
+                        <option value="5">5 Questions</option>
+                        <option value="10" selected>10 Questions</option>
+                        <option value="15">15 Questions</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="difficulty">Difficulty</label>
+                    <select id="difficulty">
+                        <option value="Easy">Easy</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="quizType">Type</label>
+                    <select id="quizType">
+                        <option value="Multiple Choice">Multiple Choice</option>
+                        <option value="True or False">True/False</option>
+                        <option value="Short Answer">Short Answer</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <button class="btn" id="generateBtn" onclick="generateQuiz()">
+                Generate Quiz
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating your quiz...</p>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <div class="result-header">
+                    <h2>Your Quiz</h2>
+                    <div class="score-display" id="scoreDisplay" style="display:none;">
+                        Score: <span id="scoreValue">0</span> / <span id="scoreTotal">0</span>
+                    </div>
+                </div>
+                <div id="quizContent"></div>
+                <div class="reset-section">
+                    <button class="btn-secondary" onclick="resetQuiz()">🔄 Generate New Quiz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://token-plan-sgp.xiaomimimo.com/v1';
+        const MODEL = 'xiaomi/mimo-v2-flash';
+
+        // Load saved API key
+        const apiKeyInput = document.getElementById('apiKey');
+        apiKeyInput.value = localStorage.getItem('mimoquiz_apikey') || '';
+        apiKeyInput.addEventListener('input', () => {
+            localStorage.setItem('mimoquiz_apikey', apiKeyInput.value.trim());
+        });
+
+        let quizData = [];
+        let score = 0;
+        let totalAnswerable = 0;
+        let answered = 0;
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.remove('visible');
+        }
+
+        function setLoading(state) {
+            document.getElementById('loading').classList.toggle('active', state);
+            document.getElementById('generateBtn').disabled = state;
+        }
+
+        function updateScore() {
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('scoreTotal').textContent = totalAnswerable;
+        }
+
+        function parseQuizJSON(text) {
+            // Try to extract JSON from the response
+            let jsonStr = text;
+
+            // Try to find JSON array in the text
+            const jsonMatch = text.match(/\[[\s\S]*\]/);
+            if (jsonMatch) {
+                jsonStr = jsonMatch[0];
+            }
+
+            try {
+                const parsed = JSON.parse(jsonStr);
+                if (Array.isArray(parsed)) return parsed;
+                if (parsed.questions && Array.isArray(parsed.questions)) return parsed.questions;
+            } catch (e) {
+                // Try fixing common JSON issues
+                try {
+                    // Remove trailing commas
+                    const fixed = jsonStr.replace(/,\s*([}\]])/g, '$1');
+                    const parsed = JSON.parse(fixed);
+                    if (Array.isArray(parsed)) return parsed;
+                } catch (e2) {
+                    throw new Error('Failed to parse quiz data. Please try again.');
+                }
+            }
+            throw new Error('Invalid quiz format received. Please try again.');
+        }
+
+        function renderQuiz(questions) {
+            const container = document.getElementById('quizContent');
+            const quizType = document.getElementById('quizType').value;
+            const isMC = quizType === 'Multiple Choice';
+            const isTF = quizType === 'True or False';
+
+            totalAnswerable = isMC || isTF ? questions.length : 0;
+            score = 0;
+            answered = 0;
+
+            if (isMC || isTF) {
+                document.getElementById('scoreDisplay').style.display = 'block';
+                updateScore();
+            } else {
+                document.getElementById('scoreDisplay').style.display = 'none';
+            }
+
+            let html = '';
+
+            questions.forEach((q, idx) => {
+                html += `<div class="question-card" id="qcard-${idx}">`;
+                html += `<div class="question-number">Question ${idx + 1}</div>`;
+                html += `<div class="question-text">${escapeHtml(q.question)}</div>`;
+
+                if ((isMC || isTF) && q.options && q.options.length > 0) {
+                    html += `<ul class="options-list" id="options-${idx}">`;
+                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    q.options.forEach((opt, optIdx) => {
+                        html += `<li class="option-item" data-question="${idx}" data-option="${optIdx}" onclick="selectOption(${idx}, ${optIdx})">`;
+                        html += `<span class="option-letter">${letters[optIdx] || optIdx + 1}</span>`;
+                        html += `<span>${escapeHtml(opt)}</span>`;
+                        html += `</li>`;
+                    });
+                    html += `</ul>`;
+                } else {
+                    // Short answer - reveal button
+                    html += `<div class="reveal-btn" id="reveal-${idx}" onclick="revealAnswer(${idx})">Click to reveal answer</div>`;
+                    html += `<div class="answer-reveal" id="answer-${idx}"><strong>Answer:</strong> ${escapeHtml(q.answer || q.correct_answer || '')}</div>`;
+                }
+
+                html += `</div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function selectOption(questionIdx, optionIdx) {
+            const q = quizData[questionIdx];
+            const optionsList = document.getElementById(`options-${questionIdx}`);
+            const items = optionsList.querySelectorAll('.option-item');
+            const card = document.getElementById(`qcard-${questionIdx}`);
+
+            // Check if already answered
+            if (items[0].classList.contains('disabled')) return;
+
+            // Determine correct answer index
+            let correctIdx = -1;
+            const correctAnswer = q.answer || q.correct_answer || '';
+
+            if (q.correct_index !== undefined) {
+                correctIdx = q.correct_index;
+            } else {
+                // Try to match by text
+                for (let i = 0; i < q.options.length; i++) {
+                    if (q.options[i].toLowerCase().trim() === correctAnswer.toLowerCase().trim()) {
+                        correctIdx = i;
+                        break;
+                    }
+                }
+                // Try matching by letter prefix
+                if (correctIdx === -1) {
+                    const letters = ['a', 'b', 'c', 'd', 'e', 'f'];
+                    const ansLower = correctAnswer.toLowerCase().trim();
+                    for (let i = 0; i < letters.length; i++) {
+                        if (ansLower === letters[i] || ansLower.startsWith(letters[i] + ')') || ansLower.startsWith(letters[i] + '.')) {
+                            correctIdx = i;
+                            break;
+                        }
+                    }
+                }
+                // Fallback: first option
+                if (correctIdx === -1) correctIdx = 0;
+            }
+
+            // Mark all as disabled
+            items.forEach(item => item.classList.add('disabled'));
+
+            // Mark selected
+            items[optionIdx].classList.add('selected');
+
+            // Show correct/incorrect
+            const isCorrect = optionIdx === correctIdx;
+            if (isCorrect) {
+                items[optionIdx].classList.add('correct');
+                card.classList.add('answered-correct');
+                score++;
+            } else {
+                items[optionIdx].classList.add('incorrect');
+                items[correctIdx]?.classList.add('correct');
+                card.classList.add('answered-incorrect');
+            }
+
+            answered++;
+            updateScore();
+        }
+
+        function revealAnswer(idx) {
+            document.getElementById(`answer-${idx}`).classList.add('visible');
+            document.getElementById(`reveal-${idx}`).style.display = 'none';
+        }
+
+        function resetQuiz() {
+            document.getElementById('resultSection').classList.remove('visible');
+            document.getElementById('quizContent').innerHTML = '';
+            document.getElementById('scoreDisplay').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function generateQuiz() {
+            hideError();
+
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) {
+                showError('Please enter your API key.');
+                return;
+            }
+
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic) {
+                showError('Please enter a topic.');
+                return;
+            }
+
+            const numQuestions = document.getElementById('numQuestions').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const quizType = document.getElementById('quizType').value;
+
+            let formatInstructions = '';
+            if (quizType === 'Multiple Choice') {
+                formatInstructions = `Each question object must have: "question" (string), "options" (array of 4 strings), "answer" (the correct option text exactly as in options), "correct_index" (0-based index of correct option).`;
+            } else if (quizType === 'True or False') {
+                formatInstructions = `Each question object must have: "question" (string), "options" (array: ["True", "False"]), "answer" ("True" or "False"), "correct_index" (0 for True, 1 for False).`;
+            } else {
+                formatInstructions = `Each question object must have: "question" (string), "answer" (string with the correct answer).`;
+            }
+
+            const prompt = `Generate a quiz about: ${topic}
+
+Requirements:
+- ${numQuestions} questions
+- Difficulty: ${difficulty}
+- Type: ${quizType}
+
+Return ONLY a valid JSON array of question objects. No markdown, no explanation, just the JSON array.
+${formatInstructions}
+
+Example format: [{"question": "...", "options": ["A", "B", "C", "D"], "answer": "A", "correct_index": 0}]`;
+
+            setLoading(true);
+            document.getElementById('resultSection').classList.remove('visible');
+
+            try {
+                const response = await fetch(`${API_BASE}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [
+                            { role: 'system', content: 'You are a quiz generator. You ONLY output valid JSON arrays. No markdown code fences, no explanations, just pure JSON.' },
+                            { role: 'user', content: prompt }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 4000
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.error?.message || `API error: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const content = data.choices?.[0]?.message?.content;
+
+                if (!content) {
+                    throw new Error('No quiz was generated. Please try again.');
+                }
+
+                quizData = parseQuizJSON(content);
+
+                if (!quizData.length) {
+                    throw new Error('No questions were generated. Please try again.');
+                }
+
+                renderQuiz(quizData);
+                document.getElementById('resultSection').classList.add('visible');
+
+                // Scroll to results
+                setTimeout(() => {
+                    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+
+            } catch (err) {
+                showError(err.message || 'An unexpected error occurred.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Allow Ctrl+Enter to generate
+        document.getElementById('topic').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                generateQuiz();
+            }
+        });
+    </script>
+</body>
+</html>

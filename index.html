@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimo AI Showcase - 10 Projects Powered by xiaomi/mimo-v2-flash</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0a0a2a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 3rem; }
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle { color: #888; font-size: 1.1rem; margin-bottom: 1rem; }
+        .badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.4);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #667eea;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(102, 126, 234, 0.4);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.1);
+        }
+        .card-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff; }
+        .card p { color: #999; font-size: 0.9rem; line-height: 1.5; }
+        .card .tech {
+            margin-top: 0.8rem;
+            font-size: 0.75rem;
+            color: #667eea;
+            opacity: 0.8;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        .stat { text-align: center; }
+        .stat-num { font-size: 2rem; font-weight: bold; color: #667eea; }
+        .stat-label { font-size: 0.85rem; color: #888; }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: #666;
+            font-size: 0.85rem;
+        }
+        footer a { color: #667eea; text-decoration: none; }
+        @media (max-width: 640px) {
+            h1 { font-size: 1.8rem; }
+            .grid { grid-template-columns: 1fr; }
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Mimo AI Showcase</h1>
+            <p class="subtitle">10 Production-Ready AI Applications Powered by Xiaomi MiMo</p>
+            <span class="badge">Model: xiaomi/mimo-v2-flash (309B params, 15B active MoE)</span>
+        </header>
+
+        <div class="stats">
+            <div class="stat"><div class="stat-num">10</div><div class="stat-label">AI Projects</div></div>
+            <div class="stat"><div class="stat-num">8K+</div><div class="stat-label">Lines of Code</div></div>
+            <div class="stat"><div class="stat-num">256K</div><div class="stat-label">Context Window</div></div>
+            <div class="stat"><div class="stat-num">0</div><div class="stat-label">External Deps</div></div>
+        </div>
+
+        <div class="grid">
+            <a href="mimochat/" class="card">
+                <div class="card-icon">💬</div>
+                <h3>MimoChat</h3>
+                <p>Full-featured AI chatbot with streaming responses, markdown rendering, and persistent chat history.</p>
+                <div class="tech">Streaming SSE • localStorage • marked.js</div>
+            </a>
+            <a href="mimocode/" class="card">
+                <div class="card-icon">🔍</div>
+                <h3>MimoCode</h3>
+                <p>AI-powered code review tool. Paste code, get reviews, explanations, bug detection, and optimization suggestions.</p>
+                <div class="tech">Code Analysis • Syntax Highlighting • Multi-action</div>
+            </a>
+            <a href="mimotranslate/" class="card">
+                <div class="card-icon">🌐</div>
+                <h3>MimoTranslate</h3>
+                <p>Multi-language translator supporting 30+ languages with auto-detection and language swap.</p>
+                <div class="tech">30 Languages • Auto-detect • Bidirectional</div>
+            </a>
+            <a href="mimosummarize/" class="card">
+                <div class="card-icon">📝</div>
+                <h3>MimoSummarize</h3>
+                <p>Intelligent text summarizer with configurable length and format options (bullets, paragraphs, key takeaways).</p>
+                <div class="tech">3 Lengths • 3 Formats • Word Count</div>
+            </a>
+            <a href="mimowrite/" class="card">
+                <div class="card-icon">✍️</div>
+                <h3>MimoWrite</h3>
+                <p>AI writing assistant for emails, essays, blog posts, social media, cover letters, and product descriptions.</p>
+                <div class="tech">6 Modes • 5 Tones • Regenerate</div>
+            </a>
+            <a href="mimosql/" class="card">
+                <div class="card-icon">🗄️</div>
+                <h3>MimoSQL</h3>
+                <p>Natural language to SQL converter. Describe what you want, get the query. Also explains existing SQL.</p>
+                <div class="tech">NL→SQL • SQL→NL • Schema Context</div>
+            </a>
+            <a href="mimodebug/" class="card">
+                <div class="card-icon">🐛</div>
+                <h3>MimoDebug</h3>
+                <p>Paste any error or stack trace, get diagnosis, fix suggestions, and step-by-step explanations.</p>
+                <div class="tech">10 Languages • 3 Analysis Modes • Examples</div>
+            </a>
+            <a href="mimorecipe/" class="card">
+                <div class="card-icon">🍳</div>
+                <h3>MimoRecipe</h3>
+                <p>AI recipe generator. Input ingredients, select cuisine and dietary preferences, get complete recipes.</p>
+                <div class="tech">6 Cuisines • 5 Diets • Ingredient-based</div>
+            </a>
+            <a href="mimoquiz/" class="card">
+                <div class="card-icon">🧠</div>
+                <h3>MimoQuiz</h3>
+                <p>Interactive quiz generator with multiple choice, true/false, and short answer. Includes score tracking.</p>
+                <div class="tech">3 Types • 3 Difficulties • Score Tracking</div>
+            </a>
+            <a href="mimohealth/" class="card">
+                <div class="card-icon">🏥</div>
+                <h3>MimoHealth</h3>
+                <p>AI health information tool. Describe symptoms, get possible conditions and recommended actions.</p>
+                <div class="tech">Symptom Analysis • Age/Gender Context • Disclaimer</div>
+            </a>
+        </div>
+
+        <footer>
+            <p>Built with <a href="https://platform.xiaomimimo.com">Xiaomi MiMo</a> — xiaomi/mimo-v2-flash (309B parameters, 15B active MoE, 256K context)</p>
+            <p style="margin-top:0.5rem;">All projects are self-contained single-page applications with zero external dependencies.</p>
+        </footer>
+    </div>
+</body>
+</html>

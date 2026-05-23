@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MimoRecipe - AI Recipe Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1a1210;
+            --bg-secondary: #2a1f1a;
+            --bg-card: #332518;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-glow: rgba(245, 158, 11, 0.15);
+            --text-primary: #fef3e2;
+            --text-secondary: #c9a87c;
+            --text-muted: #8b7355;
+            --border: #4a3728;
+            --error: #ef4444;
+            --success: #22c55e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .api-section {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .api-section label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .api-section input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input, textarea, select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23c9a87c' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            color: #1a1210;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            width: auto;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            color: #fca5a5;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.visible {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .result-header h2 {
+            color: var(--accent);
+            font-size: 1.3rem;
+        }
+
+        .recipe-content {
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+
+        .recipe-content h1, .recipe-content h2, .recipe-content h3 {
+            color: var(--accent);
+            margin: 20px 0 10px;
+        }
+
+        .recipe-content h1 { font-size: 1.5rem; }
+        .recipe-content h2 { font-size: 1.3rem; }
+        .recipe-content h3 { font-size: 1.1rem; }
+
+        .recipe-content ul, .recipe-content ol {
+            padding-left: 24px;
+            margin: 10px 0;
+        }
+
+        .recipe-content li {
+            margin-bottom: 6px;
+        }
+
+        .recipe-content p {
+            margin-bottom: 12px;
+        }
+
+        .recipe-content strong {
+            color: var(--accent);
+        }
+
+        .recipe-content em {
+            color: var(--text-secondary);
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .copy-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 12px;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+
+            .options-row {
+                grid-template-columns: 1fr;
+            }
+
+            .api-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .result-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍳 MimoRecipe</h1>
+            <p>AI-powered recipe generator from your ingredients</p>
+        </header>
+
+        <div class="card">
+            <div class="api-section">
+                <label for="apiKey">API Key:</label>
+                <input type="password" id="apiKey" placeholder="Enter your API key" />
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="ingredients">Ingredients (comma separated)</label>
+                <textarea id="ingredients" placeholder="e.g. chicken breast, garlic, olive oil, lemon, rosemary, potatoes"></textarea>
+            </div>
+
+            <div class="options-row">
+                <div class="form-group">
+                    <label for="cuisine">Cuisine Type</label>
+                    <select id="cuisine">
+                        <option value="any">Any Cuisine</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Asian">Asian</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Indian">Indian</option>
+                        <option value="American">American</option>
+                        <option value="Mediterranean">Mediterranean</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dietary">Dietary Preference</label>
+                    <select id="dietary">
+                        <option value="none">None</option>
+                        <option value="Vegetarian">Vegetarian</option>
+                        <option value="Vegan">Vegan</option>
+                        <option value="Gluten-free">Gluten-free</option>
+                        <option value="Keto">Keto</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <button class="btn" id="generateBtn" onclick="generateRecipe()">
+                Generate Recipe
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cooking up something delicious...</p>
+        </div>
+
+        <div class="card result-section" id="resultSection">
+            <div class="result-header">
+                <h2>Your Recipe</h2>
+                <button class="btn-secondary" onclick="copyRecipe()">📋 Copy Recipe</button>
+            </div>
+            <div class="recipe-content" id="recipeContent"></div>
+        </div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Recipe copied to clipboard!</div>
+
+    <script>
+        const API_BASE = 'https://token-plan-sgp.xiaomimimo.com/v1';
+        const MODEL = 'xiaomi/mimo-v2-flash';
+
+        // Load saved API key
+        const apiKeyInput = document.getElementById('apiKey');
+        apiKeyInput.value = localStorage.getItem('mimorecipe_apikey') || '';
+        apiKeyInput.addEventListener('input', () => {
+            localStorage.setItem('mimorecipe_apikey', apiKeyInput.value.trim());
+        });
+
+        let rawRecipeText = '';
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.remove('visible');
+        }
+
+        function setLoading(state) {
+            document.getElementById('loading').classList.toggle('active', state);
+            document.getElementById('generateBtn').disabled = state;
+        }
+
+        function renderMarkdown(text) {
+            // Simple markdown renderer
+            let html = text
+                // Headers
+                .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                // Bold and italic
+                .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                // Unordered lists
+                .replace(/^[-*] (.+)$/gm, '<li>$1</li>')
+                // Ordered lists
+                .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+                // Paragraphs
+                .replace(/\n\n/g, '</p><p>')
+                // Line breaks
+                .replace(/\n/g, '<br>');
+
+            // Wrap consecutive <li> in <ul>
+            html = html.replace(/(<li>.*?<\/li>(<br>)?)+/g, (match) => {
+                const items = match.replace(/<br>/g, '');
+                return '<ul>' + items + '</ul>';
+            });
+
+            return '<p>' + html + '</p>';
+        }
+
+        async function generateRecipe() {
+            hideError();
+
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) {
+                showError('Please enter your API key.');
+                return;
+            }
+
+            const ingredients = document.getElementById('ingredients').value.trim();
+            if (!ingredients) {
+                showError('Please enter at least one ingredient.');
+                return;
+            }
+
+            const cuisine = document.getElementById('cuisine').value;
+            const dietary = document.getElementById('dietary').value;
+
+            let prompt = `Generate a detailed recipe using these ingredients: ${ingredients}.`;
+            if (cuisine !== 'any') {
+                prompt += ` The recipe should be ${cuisine} cuisine.`;
+            }
+            if (dietary !== 'none') {
+                prompt += ` The recipe must be ${dietary}.`;
+            }
+            prompt += `\n\nFormat the recipe in markdown with:\n- A creative recipe name as a heading\n- Prep time and cook time\n- Full ingredients list with quantities\n- Step-by-step cooking instructions\n- Optional tips or serving suggestions`;
+
+            setLoading(true);
+            document.getElementById('resultSection').classList.remove('visible');
+
+            try {
+                const response = await fetch(`${API_BASE}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [
+                            { role: 'system', content: 'You are a professional chef and recipe creator. Generate detailed, delicious recipes in well-formatted markdown.' },
+                            { role: 'user', content: prompt }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData.error?.message || `API error: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const recipeText = data.choices?.[0]?.message?.content;
+
+                if (!recipeText) {
+                    throw new Error('No recipe was generated. Please try again.');
+                }
+
+                rawRecipeText = recipeText;
+                document.getElementById('recipeContent').innerHTML = renderMarkdown(recipeText);
+                document.getElementById('resultSection').classList.add('visible');
+
+            } catch (err) {
+                showError(err.message || 'An unexpected error occurred.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function copyRecipe() {
+            try {
+                await navigator.clipboard.writeText(rawRecipeText);
+                const toast = document.getElementById('copyToast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2500);
+            } catch (err) {
+                showError('Failed to copy. Please select and copy manually.');
+            }
+        }
+
+        // Allow Ctrl+Enter to generate
+        document.getElementById('ingredients').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                generateRecipe();
+            }
+        });
+    </script>
+</body>
+</html>
